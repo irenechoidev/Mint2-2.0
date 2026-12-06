@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# IntelliJ
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Environment / secrets
+*.env
+.env
+application.properties
+
+# Logs
+*.log
