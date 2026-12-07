@@ -2,6 +2,7 @@ package org.minttwo.services;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.minttwo.agent.categorizer.TransactionCategorizer;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
 import org.minttwo.data.exception.NotFoundException;
@@ -30,6 +31,9 @@ public class AccountServiceTest {
 
     @Mock
     private AccountTransactionClient accountTransactionClient;
+
+    @Mock
+    private TransactionCategorizer transactionCategorizer;
 
     @InjectMocks
     private AccountService subject;
@@ -96,6 +100,7 @@ public class AccountServiceTest {
                 .balance(233.20)
                 .userId("i-am-user-999")
                 .build());
+        when(transactionCategorizer.categorize("Uber Eats")).thenReturn("Food & Drink");
 
         AccountTransactionModel transactionModel = AccountTransactionModel.builder()
                 .accountId("this-is-account-id")
@@ -106,9 +111,10 @@ public class AccountServiceTest {
         subject.createAccountTransaction(transactionModel);
 
         verify(accountClient, times(1)).update(accountModelCaptor.capture());
-        verify(accountTransactionClient, times(1)).create(any());
+        verify(accountTransactionClient, times(1)).create(accountTransactionModelCaptor.capture());
 
         assertThat(accountModelCaptor.getValue().getBalance()).isEqualTo(221.91);
+        assertThat(accountTransactionModelCaptor.getValue().getCategory()).isEqualTo("Food & Drink");
     }
 
     @Test

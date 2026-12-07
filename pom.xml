@@ -69,6 +69,13 @@
             <version>0.2.6</version>
         </dependency>
 
+        <!-- AI -->
+        <dependency>
+            <groupId>com.google.genai</groupId>
+            <artifactId>google-genai</artifactId>
+            <version>1.5.0</version>
+        </dependency>
+
         <!-- Test -->
         <dependency>
             <groupId>org.junit.platform</groupId>
