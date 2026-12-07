@@ -1,6 +1,7 @@
 package org.minttwo.services;
 
 import lombok.NonNull;
+import org.minttwo.agent.categorizer.TransactionCategorizer;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
 import org.minttwo.data.models.AccountModel;
@@ -13,10 +14,13 @@ import java.util.List;
 public class AccountService {
     private final AccountClient accountClient;
     private final AccountTransactionClient accountTransactionClient;
+    private final TransactionCategorizer transactionCategorizer;
 
-    public AccountService(AccountClient accountClient, AccountTransactionClient accountTransactionClient) {
+    public AccountService(AccountClient accountClient, AccountTransactionClient accountTransactionClient,
+                          TransactionCategorizer transactionCategorizer) {
         this.accountClient = accountClient;
         this.accountTransactionClient = accountTransactionClient;
+        this.transactionCategorizer = transactionCategorizer;
     }
 
     public void createAccount(@NonNull AccountModel accountModel) {
@@ -38,7 +42,8 @@ public class AccountService {
                         .balance(account.getBalance() - accountTransactionModel.getAmount())
                         .build()
         );
-        accountTransactionClient.create(accountTransactionModel);
+        String category = transactionCategorizer.categorize(accountTransactionModel.getTitle());
+        accountTransactionClient.create(accountTransactionModel.toBuilder().category(category).build());
     }
 
     public AccountTransactionModel getAccountTransaction(@NonNull String id) {
