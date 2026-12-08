@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserService {
     private final UserClient userClient;
+    private final JwtService jwtService;
 
-    public UserService(UserClient userClient) {
+    public UserService(UserClient userClient, JwtService jwtService) {
         this.userClient = userClient;
+        this.jwtService = jwtService;
     }
 
     public void createUser(@NonNull UserModel userModel) {
@@ -21,7 +23,8 @@ public class UserService {
         return userClient.loadById(id);
     }
 
-    public void loginUser(@NonNull UserModel userModel) {
-        userClient.loginUser(userModel);
+    public String loginUser(@NonNull UserModel userModel) {
+        UserModel loggedInUser = userClient.loginUser(userModel);
+        return jwtService.generateToken(loggedInUser.getId(), loggedInUser.getUsername());
     }
 }

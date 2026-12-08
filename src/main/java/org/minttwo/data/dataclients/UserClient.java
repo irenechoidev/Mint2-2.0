@@ -43,7 +43,7 @@ public class UserClient extends DataClient<UserModel> {
         return userModel;
     }
 
-    public void loginUser(@NonNull UserModel requestUser) {
+    public UserModel loginUser(@NonNull UserModel requestUser) {
         UserModel userModel = this.getByUniqueField("username", requestUser.getUsername());
 
         if (userModel == null) {
@@ -55,5 +55,7 @@ public class UserClient extends DataClient<UserModel> {
             throw new AccessDeniedException(
                     String.format("Password for user with username %s is incorrect", requestUser.getUsername()), null);
         }
+
+        return userModel;
     }
 }

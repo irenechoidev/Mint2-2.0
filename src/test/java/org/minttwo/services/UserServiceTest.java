@@ -27,6 +27,9 @@ public class UserServiceTest {
     @Mock
     private UserClient userClient;
 
+    @Mock
+    private JwtService jwtService;
+
     @InjectMocks
     private UserService subject;
 
@@ -78,11 +81,14 @@ public class UserServiceTest {
                 .password("password123")
                 .build();
 
-        doNothing().when(userClient).loginUser(any());
-        subject.loginUser(userModel);
+        when(userClient.loginUser(any())).thenReturn(UserModel.builder().id("user-id-1").username("irene").build());
+        when(jwtService.generateToken(anyString(), anyString())).thenReturn("mock-token");
+
+        String token = subject.loginUser(userModel);
         verify(userClient, times(1)).loginUser(userModelCaptor.capture());
 
         assertThat(userModelCaptor.getValue().getUsername()).isEqualTo("irene");
+        assertThat(token).isEqualTo("mock-token");
     }
 
     @Test
