@@ -5,6 +5,7 @@ import org.minttwo.data.models.UserModel;
 import org.minttwo.generated.api.CreateUserDto;
 import org.minttwo.generated.api.GetUserResponseDto;
 import org.minttwo.generated.api.LoginUserDto;
+import org.minttwo.generated.api.LoginUserResponseDto;
 import org.minttwo.generated.api.UserDto;
 import org.minttwo.generated.api.UsersApi;
 import org.minttwo.services.UserService;
@@ -29,10 +30,10 @@ public class UserController implements UsersApi {
     }
 
     @Override
-    public ResponseEntity<Void> loginUser(LoginUserDto loginUserDto) {
+    public ResponseEntity<LoginUserResponseDto> loginUser(LoginUserDto loginUserDto) {
         UserModel userModel = userAdapter.toLoginUserModel(loginUserDto);
-        userService.loginUser(userModel);
-        return ResponseEntity.ok().build();
+        String token = userService.loginUser(userModel);
+        return ResponseEntity.ok(new LoginUserResponseDto(token));
     }
 
     @Override

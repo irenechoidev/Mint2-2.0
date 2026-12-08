@@ -46,6 +46,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginUserResponseDto'
         '403':
           description: Invalid credentials
           content:
@@ -99,6 +103,14 @@ components:
       properties:
         user:
           $ref: '#/components/schemas/UserDto'
+
+    LoginUserResponseDto:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
 
     LoginUserDto:
       type: object

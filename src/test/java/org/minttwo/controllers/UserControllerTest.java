@@ -9,6 +9,7 @@ import org.minttwo.data.models.UserModel;
 import org.minttwo.generated.api.CreateUserDto;
 import org.minttwo.generated.api.GetUserResponseDto;
 import org.minttwo.generated.api.LoginUserDto;
+import org.minttwo.generated.api.LoginUserResponseDto;
 import org.minttwo.generated.api.UserDto;
 import org.minttwo.services.UserService;
 import org.mockito.ArgumentCaptor;
@@ -99,10 +100,11 @@ public class UserControllerTest {
     void testLoginUser_200() {
         LoginUserDto loginUserDto = new LoginUserDto("my-username", "my-password");
 
-        doNothing().when(userService).loginUser(any());
-        ResponseEntity<Void> response = subject.loginUser(loginUserDto);
+        when(userService.loginUser(any())).thenReturn("mock-jwt-token");
+        ResponseEntity<LoginUserResponseDto> response = subject.loginUser(loginUserDto);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().getToken()).isEqualTo("mock-jwt-token");
     }
 
     @Test
