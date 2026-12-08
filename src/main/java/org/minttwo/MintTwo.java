@@ -9,6 +9,7 @@ import org.springframework.context.annotation.ComponentScan;
 @ComponentScan("org.minttwo.controllers")
 @ComponentScan("org.minttwo.services")
 @ComponentScan("org.minttwo.agent")
+@ComponentScan("org.minttwo.security")
 public class MintTwo {
     public static void main(String[] args) {
         SpringApplication.run(MintTwo.class, args);
