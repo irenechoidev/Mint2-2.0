@@ -11,7 +11,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +30,27 @@ public class UserControllerTest {
 
     @InjectMocks
     private UserController subject;
+
+    @Test
+    void testGetMe_200() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("id-456", null, List.of()));
+
+        when(userService.getUser("id-456")).thenReturn(UserModel.builder()
+                .id("id-456")
+                .username("username-233")
+                .email("email-123")
+                .build());
+
+        ResponseEntity<GetUserResponseDto> response = subject.getMe();
+        UserDto userDto = Optional.ofNullable(response.getBody())
+                .map(GetUserResponseDto::getUser)
+                .orElse(null);
+
+        assertNotNull(userDto);
+        assertThat(userDto.getId()).isEqualTo("id-456");
+        assertThat(userDto.getUsername()).isEqualTo("username-233");
+    }
 
     @Test
     void testGetUser_200() {
