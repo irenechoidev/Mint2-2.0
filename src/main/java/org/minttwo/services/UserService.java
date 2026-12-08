@@ -15,8 +15,9 @@ public class UserService {
         this.jwtService = jwtService;
     }
 
-    public void createUser(@NonNull UserModel userModel) {
+    public String registerUser(@NonNull UserModel userModel) {
         userClient.createUser(userModel);
+        return jwtService.generateToken(userModel.getId(), userModel.getUsername());
     }
 
     public UserModel getUser(@NonNull String id) {

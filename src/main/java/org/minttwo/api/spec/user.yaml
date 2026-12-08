@@ -33,66 +33,6 @@ paths:
             application/json:
               schema:
                 $ref: './common.yaml#/components/schemas/ErrorDto'
-  /users/login:
-    post:
-      summary: Login a user
-      operationId: loginUser
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginUserDto'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginUserResponseDto'
-        '403':
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: './common.yaml#/components/schemas/ErrorDto'
-        '404':
-          description: User not found
-          content:
-            application/json:
-              schema:
-                $ref: './common.yaml#/components/schemas/ErrorDto'
-        default:
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: './common.yaml#/components/schemas/ErrorDto'
-  /users:
-    post:
-      summary: Create a new user
-      operationId: createUser
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateUserDto'
-      responses:
-        '201':
-          description: Created
-        '400':
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                $ref: './common.yaml#/components/schemas/ErrorDto'
-        default:
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: './common.yaml#/components/schemas/ErrorDto'
 
 components:
   schemas:
@@ -103,39 +43,6 @@ components:
       properties:
         user:
           $ref: '#/components/schemas/UserDto'
-
-    LoginUserResponseDto:
-      type: object
-      required:
-        - token
-      properties:
-        token:
-          type: string
-
-    LoginUserDto:
-      type: object
-      required:
-        - username
-        - password
-      properties:
-        username:
-          type: string
-        password:
-          type: string
-
-    CreateUserDto:
-      type: object
-      required:
-        - email
-        - username
-        - password
-      properties:
-        email:
-          type: string
-        username:
-          type: string
-        password:
-          type: string
 
     UserDto:
       type: object

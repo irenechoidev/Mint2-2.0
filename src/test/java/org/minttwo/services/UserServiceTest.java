@@ -37,18 +37,22 @@ public class UserServiceTest {
     private ArgumentCaptor<UserModel> userModelCaptor;
 
     @Test
-    void testCreateUser() {
+    void testRegisterUser() {
         UserModel userModel = UserModel.builder()
+                .id("new-user-id")
                 .email("test@email.com")
                 .username("testuser")
                 .password("password123")
                 .build();
 
-        subject.createUser(userModel);
+        when(jwtService.generateToken(anyString(), anyString())).thenReturn("mock-token");
+
+        String token = subject.registerUser(userModel);
         verify(userClient, times(1)).createUser(userModelCaptor.capture());
 
         assertThat(userModelCaptor.getValue().getEmail()).isEqualTo("test@email.com");
         assertThat(userModelCaptor.getValue().getUsername()).isEqualTo("testuser");
+        assertThat(token).isEqualTo("mock-token");
     }
 
     @Test

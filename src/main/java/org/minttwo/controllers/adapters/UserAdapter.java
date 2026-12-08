@@ -2,8 +2,8 @@ package org.minttwo.controllers.adapters;
 
 import lombok.NonNull;
 import org.minttwo.data.models.UserModel;
-import org.minttwo.generated.api.CreateUserDto;
-import org.minttwo.generated.api.LoginUserDto;
+import org.minttwo.generated.api.LoginRequestDto;
+import org.minttwo.generated.api.RegisterRequestDto;
 import org.minttwo.generated.api.UserDto;
 
 public class UserAdapter {
@@ -13,19 +13,19 @@ public class UserAdapter {
     }
 
     @NonNull
-    public UserModel toCreateUserModel(@NonNull CreateUserDto createUserDto) {
+    public UserModel toLoginUserModel(@NonNull LoginRequestDto loginRequestDto) {
         return UserModel.builder()
-                .email(createUserDto.getEmail())
-                .username(createUserDto.getUsername())
-                .password(createUserDto.getPassword())
+                .username(loginRequestDto.getUsername())
+                .password(loginRequestDto.getPassword())
                 .build();
     }
 
     @NonNull
-    public UserModel toLoginUserModel(@NonNull LoginUserDto loginUserDto) {
+    public UserModel toRegisterUserModel(@NonNull RegisterRequestDto registerRequestDto) {
         return UserModel.builder()
-                .username(loginUserDto.getUsername())
-                .password(loginUserDto.getPassword())
+                .email(registerRequestDto.getEmail())
+                .username(registerRequestDto.getUsername())
+                .password(registerRequestDto.getPassword())
                 .build();
     }
 }
