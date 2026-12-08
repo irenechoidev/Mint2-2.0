@@ -50,6 +50,13 @@
                             <inputSpec>${specDir}/user.yaml</inputSpec>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>auth</id>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${specDir}/auth.yaml</inputSpec>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>
