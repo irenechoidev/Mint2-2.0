@@ -27,7 +27,7 @@ public class MonthlySummaryJob {
         this.monthlySummaryClient = monthlySummaryClient;
     }
 
-    @Scheduled(cron = "0 0 1 * * *")
+    @Scheduled(cron = "0 0 1 1 * *")
     public void run() {
         String month = YearMonth.now().minusMonths(1).toString();
         log.info("Generating monthly summaries for {}", month);
