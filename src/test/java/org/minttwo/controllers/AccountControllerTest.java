@@ -6,12 +6,14 @@ import org.minttwo.data.exception.InvalidInputException;
 import org.minttwo.data.exception.NotFoundException;
 import org.minttwo.data.models.AccountTransactionModel;
 import org.minttwo.data.models.AccountModel;
+import org.minttwo.data.models.MonthlySummaryModel;
 import org.minttwo.generated.api.AccountDto;
 import org.minttwo.generated.api.AccountTransactionDto;
 import org.minttwo.generated.api.CreateAccountDto;
 import org.minttwo.generated.api.CreateAccountTransactionDto;
 import org.minttwo.generated.api.GetAccountResponseDto;
 import org.minttwo.generated.api.GetAccountTransactionResponseDto;
+import org.minttwo.generated.api.GetMonthlySummaryResponseDto;
 import org.minttwo.generated.api.ListAccountTransactionsResponseDto;
 import org.minttwo.generated.api.ListAccountsResponseDto;
 import org.minttwo.services.AccountService;
@@ -189,6 +191,35 @@ public class AccountControllerTest {
         assertThatThrownBy(() -> subject.getAccountTransaction("transaction-id-ggg"))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("AccountTransaction with id transaction-id-ggg not found");
+    }
+
+    @Test
+    void testGetMonthlySummary_200() {
+        when(accountService.getMonthlySummary("account-id-1", "2026-11")).thenReturn(
+                MonthlySummaryModel.builder()
+                        .accountId("account-id-1")
+                        .month("2026-11")
+                        .summary("You spent $200 on food.")
+                        .build()
+        );
+
+        ResponseEntity<GetMonthlySummaryResponseDto> response = subject.getMonthlySummary("account-id-1", "2026-11");
+        GetMonthlySummaryResponseDto dto = response.getBody();
+
+        assertNotNull(dto);
+        assertThat(dto.getAccountId()).isEqualTo("account-id-1");
+        assertThat(dto.getMonth()).isEqualTo("2026-11");
+        assertThat(dto.getSummary()).isEqualTo("You spent $200 on food.");
+    }
+
+    @Test
+    void testGetMonthlySummary_404() {
+        when(accountService.getMonthlySummary(anyString(), anyString()))
+                .thenThrow(new NotFoundException("No summary found for account account-id-1 and month 2026-11", null));
+
+        assertThatThrownBy(() -> subject.getMonthlySummary("account-id-1", "2026-11"))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("No summary found for account account-id-1 and month 2026-11");
     }
 
     @Test

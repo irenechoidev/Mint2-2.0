@@ -67,6 +67,28 @@ public abstract class DataClient<T> {
         }
     }
 
+    protected List<T> getAll() {
+        Transaction transaction = null;
+        Session session = db.openSession();
+
+        try {
+            transaction = session.beginTransaction();
+
+            CriteriaBuilder builder = session.getCriteriaBuilder();
+            CriteriaQuery<T> criteria = builder.createQuery(entityClass);
+            criteria.from(entityClass);
+
+            List<T> data = session.createQuery(criteria).list();
+            transaction.commit();
+            return data;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        } finally {
+            session.close();
+        }
+    }
+
     protected List<T> getByField(String fieldName, String fieldValue) {
         Transaction transaction = null;
         Session session = db.openSession();

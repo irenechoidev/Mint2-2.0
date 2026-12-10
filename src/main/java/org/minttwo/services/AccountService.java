@@ -4,8 +4,11 @@ import lombok.NonNull;
 import org.minttwo.agent.categorizer.TransactionCategorizer;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
+import org.minttwo.data.dataclients.MonthlySummaryClient;
+import org.minttwo.data.exception.NotFoundException;
 import org.minttwo.data.models.AccountModel;
 import org.minttwo.data.models.AccountTransactionModel;
+import org.minttwo.data.models.MonthlySummaryModel;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,12 +17,14 @@ import java.util.List;
 public class AccountService {
     private final AccountClient accountClient;
     private final AccountTransactionClient accountTransactionClient;
+    private final MonthlySummaryClient monthlySummaryClient;
     private final TransactionCategorizer transactionCategorizer;
 
     public AccountService(AccountClient accountClient, AccountTransactionClient accountTransactionClient,
-                          TransactionCategorizer transactionCategorizer) {
+                          MonthlySummaryClient monthlySummaryClient, TransactionCategorizer transactionCategorizer) {
         this.accountClient = accountClient;
         this.accountTransactionClient = accountTransactionClient;
+        this.monthlySummaryClient = monthlySummaryClient;
         this.transactionCategorizer = transactionCategorizer;
     }
 
@@ -52,5 +57,14 @@ public class AccountService {
 
     public List<AccountTransactionModel> listAccountTransactions(@NonNull String accountId) {
         return accountTransactionClient.loadByAccountId(accountId);
+    }
+
+    public MonthlySummaryModel getMonthlySummary(@NonNull String accountId, @NonNull String month) {
+        MonthlySummaryModel summary = monthlySummaryClient.loadByAccountIdAndMonth(accountId, month);
+        if (summary == null) {
+            throw new NotFoundException(
+                    String.format("No summary found for account %s and month %s", accountId, month), null);
+        }
+        return summary;
     }
 }
