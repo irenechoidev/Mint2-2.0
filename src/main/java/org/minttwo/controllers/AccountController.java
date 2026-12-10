@@ -8,8 +8,10 @@ import org.minttwo.generated.api.AccountTransactionDto;
 import org.minttwo.generated.api.AccountsApi;
 import org.minttwo.generated.api.CreateAccountDto;
 import org.minttwo.generated.api.CreateAccountTransactionDto;
+import org.minttwo.data.models.MonthlySummaryModel;
 import org.minttwo.generated.api.GetAccountResponseDto;
 import org.minttwo.generated.api.GetAccountTransactionResponseDto;
+import org.minttwo.generated.api.GetMonthlySummaryResponseDto;
 import org.minttwo.generated.api.ListAccountTransactionsResponseDto;
 import org.minttwo.generated.api.ListAccountsResponseDto;
 import org.minttwo.services.AccountService;
@@ -68,5 +70,13 @@ public class AccountController implements AccountsApi {
         AccountTransactionModel model = accountAdapter.toCreateAccountTransactionModel(createAccountTransactionDto);
         accountService.createAccountTransaction(model);
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<GetMonthlySummaryResponseDto> getMonthlySummary(String accountId, String month) {
+        MonthlySummaryModel summary = accountService.getMonthlySummary(accountId, month);
+        GetMonthlySummaryResponseDto dto = new GetMonthlySummaryResponseDto(
+                summary.getAccountId(), summary.getMonth(), summary.getSummary());
+        return ResponseEntity.ok(dto);
     }
 }

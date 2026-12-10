@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManagerFactory;
 import org.minttwo.data.Db;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
+import org.minttwo.data.dataclients.MonthlySummaryClient;
 import org.minttwo.data.dataclients.UserClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -52,6 +53,11 @@ public class DbConfig {
     @Bean
     public UserClient userClient(Db db) {
         return new UserClient(db, passwordEncoder());
+    }
+
+    @Bean
+    public MonthlySummaryClient monthlySummaryClient(Db db) {
+        return new MonthlySummaryClient(db);
     }
 
     @Bean

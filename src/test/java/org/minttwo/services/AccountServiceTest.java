@@ -5,9 +5,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.minttwo.agent.categorizer.TransactionCategorizer;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
+import org.minttwo.data.dataclients.MonthlySummaryClient;
 import org.minttwo.data.exception.NotFoundException;
 import org.minttwo.data.models.AccountModel;
 import org.minttwo.data.models.AccountTransactionModel;
+import org.minttwo.data.models.MonthlySummaryModel;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -31,6 +33,9 @@ public class AccountServiceTest {
 
     @Mock
     private AccountTransactionClient accountTransactionClient;
+
+    @Mock
+    private MonthlySummaryClient monthlySummaryClient;
 
     @Mock
     private TransactionCategorizer transactionCategorizer;
@@ -153,5 +158,28 @@ public class AccountServiceTest {
 
         List<AccountTransactionModel> result = subject.listAccountTransactions("account-id-1");
         assertThat(result).hasSize(2);
+    }
+
+    @Test
+    void testGetMonthlySummary() {
+        when(monthlySummaryClient.loadByAccountIdAndMonth("account-id-1", "2026-11")).thenReturn(
+                MonthlySummaryModel.builder()
+                        .accountId("account-id-1")
+                        .month("2026-11")
+                        .summary("You spent $200 on food.")
+                        .build()
+        );
+
+        MonthlySummaryModel result = subject.getMonthlySummary("account-id-1", "2026-11");
+        assertThat(result.getSummary()).isEqualTo("You spent $200 on food.");
+    }
+
+    @Test
+    void testGetMonthlySummary_404() {
+        when(monthlySummaryClient.loadByAccountIdAndMonth(anyString(), anyString())).thenReturn(null);
+
+        assertThatThrownBy(() -> subject.getMonthlySummary("account-id-1", "2026-11"))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("No summary found for account account-id-1 and month 2026-11");
     }
 }

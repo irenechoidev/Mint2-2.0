@@ -47,4 +47,8 @@ public class AccountClient extends DataClient<AccountModel> {
     public List<AccountModel> loadByUserId(@NonNull String userId) {
         return this.getByField("userId", userId);
     }
+
+    public List<AccountModel> loadAll() {
+        return this.getAll();
+    }
 }
