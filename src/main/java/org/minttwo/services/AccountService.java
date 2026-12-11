@@ -2,6 +2,7 @@ package org.minttwo.services;
 
 import lombok.NonNull;
 import org.minttwo.agent.categorizer.TransactionCategorizer;
+import org.minttwo.data.models.internal.DetectedSubscription;
 import org.minttwo.data.dataclients.AccountClient;
 import org.minttwo.data.dataclients.AccountTransactionClient;
 import org.minttwo.data.dataclients.MonthlySummaryClient;
@@ -19,13 +20,16 @@ public class AccountService {
     private final AccountTransactionClient accountTransactionClient;
     private final MonthlySummaryClient monthlySummaryClient;
     private final TransactionCategorizer transactionCategorizer;
+    private final SubscriptionDetector subscriptionDetector;
 
     public AccountService(AccountClient accountClient, AccountTransactionClient accountTransactionClient,
-                          MonthlySummaryClient monthlySummaryClient, TransactionCategorizer transactionCategorizer) {
+                          MonthlySummaryClient monthlySummaryClient, TransactionCategorizer transactionCategorizer,
+                          SubscriptionDetector subscriptionDetector) {
         this.accountClient = accountClient;
         this.accountTransactionClient = accountTransactionClient;
         this.monthlySummaryClient = monthlySummaryClient;
         this.transactionCategorizer = transactionCategorizer;
+        this.subscriptionDetector = subscriptionDetector;
     }
 
     public void createAccount(@NonNull AccountModel accountModel) {
@@ -57,6 +61,12 @@ public class AccountService {
 
     public List<AccountTransactionModel> listAccountTransactions(@NonNull String accountId) {
         return accountTransactionClient.loadByAccountId(accountId);
+    }
+
+    public List<DetectedSubscription> listSubscriptions(@NonNull String accountId) {
+        accountClient.loadById(accountId);
+        List<AccountTransactionModel> transactions = accountTransactionClient.loadByAccountId(accountId);
+        return subscriptionDetector.detect(transactions);
     }
 
     public MonthlySummaryModel getMonthlySummary(@NonNull String accountId, @NonNull String month) {

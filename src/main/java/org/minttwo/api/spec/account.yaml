@@ -169,6 +169,36 @@ paths:
               schema:
                 $ref: './common.yaml#/components/schemas/ErrorDto'
 
+  /accounts/{accountId}/subscriptions:
+    get:
+      summary: Detect recurring subscriptions for an account
+      operationId: listSubscriptions
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSubscriptionsResponseDto'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/ErrorDto'
+        default:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/ErrorDto'
+
   /accounts/account_transaction:
     post:
       summary: Create a new account transaction
@@ -316,3 +346,30 @@ components:
           format: double
         category:
           type: string
+
+    ListSubscriptionsResponseDto:
+      type: object
+      required:
+        - subscriptions
+      properties:
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionDto'
+
+    SubscriptionDto:
+      type: object
+      required:
+        - title
+        - amount
+        - monthlyCount
+      properties:
+        title:
+          type: string
+        amount:
+          type: number
+          format: double
+        category:
+          type: string
+        monthlyCount:
+          type: integer

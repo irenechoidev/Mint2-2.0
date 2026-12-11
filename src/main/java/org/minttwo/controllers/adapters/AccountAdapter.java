@@ -1,12 +1,14 @@
 package org.minttwo.controllers.adapters;
 
 import lombok.NonNull;
+import org.minttwo.data.models.internal.DetectedSubscription;
 import org.minttwo.data.models.AccountModel;
 import org.minttwo.data.models.AccountTransactionModel;
 import org.minttwo.generated.api.AccountDto;
 import org.minttwo.generated.api.AccountTransactionDto;
 import org.minttwo.generated.api.CreateAccountDto;
 import org.minttwo.generated.api.CreateAccountTransactionDto;
+import org.minttwo.generated.api.SubscriptionDto;
 
 public class AccountAdapter {
     @NonNull
@@ -29,6 +31,13 @@ public class AccountAdapter {
                 accountTransactionModel.getId(), accountTransactionModel.getAccountId(),
                 accountTransactionModel.getTitle(), accountTransactionModel.getAmount());
         dto.setCategory(accountTransactionModel.getCategory());
+        return dto;
+    }
+
+    @NonNull
+    public SubscriptionDto toSubscriptionDto(@NonNull DetectedSubscription subscription) {
+        SubscriptionDto dto = new SubscriptionDto(subscription.getTitle(), subscription.getAmount(), subscription.getMonthlyCount());
+        dto.setCategory(subscription.getCategory());
         return dto;
     }
 
