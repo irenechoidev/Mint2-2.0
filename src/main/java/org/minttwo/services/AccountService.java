@@ -1,6 +1,7 @@
 package org.minttwo.services;
 
 import lombok.NonNull;
+import org.minttwo.agent.FinancialAgent;
 import org.minttwo.agent.categorizer.TransactionCategorizer;
 import org.minttwo.data.models.internal.DetectedSubscription;
 import org.minttwo.data.dataclients.AccountClient;
@@ -21,15 +22,17 @@ public class AccountService {
     private final MonthlySummaryClient monthlySummaryClient;
     private final TransactionCategorizer transactionCategorizer;
     private final SubscriptionDetector subscriptionDetector;
+    private final FinancialAgent financialAgent;
 
     public AccountService(AccountClient accountClient, AccountTransactionClient accountTransactionClient,
                           MonthlySummaryClient monthlySummaryClient, TransactionCategorizer transactionCategorizer,
-                          SubscriptionDetector subscriptionDetector) {
+                          SubscriptionDetector subscriptionDetector, FinancialAgent financialAgent) {
         this.accountClient = accountClient;
         this.accountTransactionClient = accountTransactionClient;
         this.monthlySummaryClient = monthlySummaryClient;
         this.transactionCategorizer = transactionCategorizer;
         this.subscriptionDetector = subscriptionDetector;
+        this.financialAgent = financialAgent;
     }
 
     public void createAccount(@NonNull AccountModel accountModel) {
@@ -67,6 +70,11 @@ public class AccountService {
         accountClient.loadById(accountId);
         List<AccountTransactionModel> transactions = accountTransactionClient.loadByAccountId(accountId);
         return subscriptionDetector.detect(transactions);
+    }
+
+    public String askAgent(@NonNull String accountId, @NonNull String question) {
+        accountClient.loadById(accountId);
+        return financialAgent.ask(accountId, question);
     }
 
     public MonthlySummaryModel getMonthlySummary(@NonNull String accountId, @NonNull String month) {
