@@ -169,6 +169,42 @@ paths:
               schema:
                 $ref: './common.yaml#/components/schemas/ErrorDto'
 
+  /accounts/{accountId}/agent:
+    post:
+      summary: Ask the financial agent a question about an account
+      operationId: askAgent
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentRequestDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponseDto'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/ErrorDto'
+        default:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/ErrorDto'
+
   /accounts/{accountId}/subscriptions:
     get:
       summary: Detect recurring subscriptions for an account
@@ -373,3 +409,19 @@ components:
           type: string
         monthlyCount:
           type: integer
+
+    AgentRequestDto:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+
+    AgentResponseDto:
+      type: object
+      required:
+        - answer
+      properties:
+        answer:
+          type: string

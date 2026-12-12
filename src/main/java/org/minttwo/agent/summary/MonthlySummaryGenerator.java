@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class MonthlySummaryGenerator {
-    private static final String MODEL = "gemini-2.5-flash-lite";
+    private static final String MODEL = "gemini-3.1-flash-lite";
 
     private final Client geminiClient;
     private final AccountTransactionClient accountTransactionClient;

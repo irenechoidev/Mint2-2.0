@@ -15,6 +15,8 @@ import org.minttwo.generated.api.GetAccountTransactionResponseDto;
 import org.minttwo.generated.api.GetMonthlySummaryResponseDto;
 import org.minttwo.generated.api.ListAccountTransactionsResponseDto;
 import org.minttwo.generated.api.ListAccountsResponseDto;
+import org.minttwo.generated.api.AgentRequestDto;
+import org.minttwo.generated.api.AgentResponseDto;
 import org.minttwo.generated.api.ListSubscriptionsResponseDto;
 import org.minttwo.generated.api.SubscriptionDto;
 import org.minttwo.services.AccountService;
@@ -80,6 +82,12 @@ public class AccountController implements AccountsApi {
         List<DetectedSubscription> subscriptions = accountService.listSubscriptions(accountId);
         List<SubscriptionDto> dtos = subscriptions.stream().map(accountAdapter::toSubscriptionDto).toList();
         return ResponseEntity.ok(new ListSubscriptionsResponseDto(dtos));
+    }
+
+    @Override
+    public ResponseEntity<AgentResponseDto> askAgent(String accountId, AgentRequestDto agentRequestDto) {
+        String answer = accountService.askAgent(accountId, agentRequestDto.getQuestion());
+        return ResponseEntity.ok(new AgentResponseDto(answer));
     }
 
     @Override
